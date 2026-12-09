@@ -22,7 +22,7 @@ func TestDownloadVideo() {
 	quality := "1080"
 
 	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	defer cancel() // defer means don't run this now, run before the function exit, we can also call it to stop the process
 	if err := downloader.DownloadVideo(ctx, ytdlpPath, ffmpegPath, url, dir, quality, printLines); err != nil {
 		fmt.Println(err)
 	}
