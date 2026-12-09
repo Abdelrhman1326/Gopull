@@ -1,12 +1,10 @@
 package main
 
-import "github.com/Abdelrhman1326/Gopull/internal/tests"
-
 func main() {
-	//tests.TestSetup()
-	//tests.TestDownloadVideo()
-	tests.TestDownloadPlaylist() // video playlist
-	//tests.TestDownloadAudio()
-	//tests.TestDownloadAudioSoundCloud()
-	//tests.TestDownloadAudioPlaylist()
+	//tests.TestSetup() // done
+	//tests.TestDownloadVideo() // done
+	//tests.TestDownloadPlaylist() // done
+	//tests.TestDownloadAudio() // done
+	//tests.TestDownloadAudioSoundCloud() // done
+	//tests.TestDownloadAudioPlaylist() //TODO
 }
