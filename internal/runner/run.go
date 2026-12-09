@@ -1,4 +1,4 @@
-package run
+package runner
 
 import (
 	"bufio"
@@ -6,7 +6,7 @@ import (
 	"os/exec"
 )
 
-func run(ctx context.Context, bin string, args []string, onLine func(string)) error {
+func Run(ctx context.Context, bin string, args []string, onLine func(string)) error {
 	cmd := exec.CommandContext(ctx, bin, args...) // describe the command
 	out, err := cmd.StdoutPipe()                  // attach the pipe to it's output variables
 	if err != nil {                               // checks pipe errors
@@ -14,7 +14,7 @@ func run(ctx context.Context, bin string, args []string, onLine func(string)) er
 	}
 	cmd.Stderr = cmd.Stdout // I want yt-dlp to send errors on the same pipe output
 
-	line := bufio.NewScanner(out) // read the pipe lines
+	line := bufio.NewScanner(out) // read the pipeline outputs
 	if err := cmd.Start(); err != nil {
 		return err
 	}

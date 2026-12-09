@@ -55,7 +55,7 @@ func ffmpegSources() []ffmpegSource {
 	}
 }
 
-func ytdlpPath() string {
+func YtdlpPath() string {
 	switch runtime.GOOS {
 	case "windows":
 		return filepath.Join("bin", "yt-dlp.exe")
@@ -68,14 +68,14 @@ func ytdlpPath() string {
 
 // EnsureYtDlp returns the path to yt-dlp, or an error if it isn't in bin/
 func EnsureYtDlp() (string, error) {
-	path := ytdlpPath()
+	path := YtdlpPath()
 	if _, err := os.Stat(path); err != nil {
 		return "", err
 	}
 	return path, nil
 }
 
-func ffmpegPath() string {
+func FFmpegPath() string {
 	switch runtime.GOOS {
 	case "windows":
 		return filepath.Join("bin", "ffmpeg.exe")
@@ -90,7 +90,7 @@ func ffmpegPath() string {
 // It prefers the bundled binary in bin/, then falls back to any system ffmpeg
 // (Homebrew, MacPorts, distro package, ...) so we never download needlessly.
 func EnsureFFmpeg() (string, error) {
-	path := ffmpegPath()
+	path := FFmpegPath()
 	if _, err := os.Stat(path); err == nil {
 		return path, nil
 	}

@@ -56,7 +56,7 @@ func Unzip(src, dest string) error {
 	return nil
 }
 
-// extractZipFile is a separate function so the defers run after every file, not at the end.
+// extractZipFile is a separate function so the defers runner after every file, not at the end.
 func extractZipFile(f *zip.File, fpath string) error {
 	rc, err := f.Open()
 	if err != nil {
