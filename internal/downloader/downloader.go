@@ -2,7 +2,6 @@ package downloader
 
 import (
 	"context"
-	"path/filepath"
 
 	"github.com/Abdelrhman1326/Gopull/internal/runner"
 )
@@ -53,10 +52,9 @@ func DownloadPlayList(
 		"--newline",
 		"--ffmpeg-location", ffmpegPath,
 		"-P", dir,
-		"--download-archive", filepath.Join(dir, ".gopull-archive.txt"),
 		"-S", "res:" + quality + ",vcodec:h264,acodec:aac",
 		"--merge-output-format", "mp4",
-		"-o", "%(playlist_title&{}/|)s%(title).80s.%(ext)s",
+		"-o", "%(playlist_title)s/%(playlist_index)03d - %(title).80s.%(ext)s",
 		"--", url,
 	}
 
@@ -107,14 +105,13 @@ func DownloadAudioPlaylist(
 		"--newline",
 		"--ffmpeg-location", ffmpegPath,
 		"-P", dir,
-		"--download-archive", filepath.Join(dir, ".gopull-audio-archive.txt"),
 		"-f", "bestaudio/best",
 		"-x",
 		"--audio-format", audioFormat,
 		"--audio-quality", "0",
 		"--embed-metadata",
 		"--embed-thumbnail",
-		"-o", "%(playlist_title&{}/|)s%(title).80s.%(ext)s",
+		"-o", "%(playlist_title)s/%(playlist_index)03d - %(title).80s.%(ext)s",
 		"--", url,
 	}
 
