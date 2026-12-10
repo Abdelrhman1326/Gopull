@@ -5,32 +5,22 @@ type setupFinishedMsg struct {
 	err error
 }
 
-type videoInfoFinishedMsg struct {
+type infoFinishedMsg struct {
 	err       error
-	qualities []string
+	totalSize float64
+	count     int
+	name      string
 }
 
 // URL represents a YouTube video URL.
 type URL string
 
-// downloadTypeChoice represents the selected download quality.
-type downloadQuality string
+type downloadProgressMsg struct {
+	status   string
+	progress float64
+	err      error
+}
 
-const (
-	Quality144p  downloadQuality = "144"
-	Quality240p  downloadQuality = "240"
-	Quality360p  downloadQuality = "360"
-	Quality480p  downloadQuality = "480"
-	Quality720p  downloadQuality = "720"
-	Quality1080p downloadQuality = "1080"
-	Quality1440p downloadQuality = "1440p"
-)
-
-type downloadEngine string
-
-const (
-	video         downloadEngine = "video"
-	playlist      downloadEngine = "playlist"
-	audioPlaylist downloadEngine = "audioPlaylist"
-	audio         downloadEngine = "audio"
-)
+type downloadFinishedMsg struct {
+	err error
+}

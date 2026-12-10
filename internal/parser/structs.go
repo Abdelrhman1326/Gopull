@@ -1,5 +1,15 @@
 package parser
 
+type PostprocessProgress struct {
+	Status        string `json:"status"`
+	Postprocessor string `json:"postprocessor"`
+
+	// Progress is the postprocessor completion percentage (0-100), taken from
+	// yt-dlp's _percent field. It is nil when the postprocessor doesn't report
+	// a percentage (most only report "started"/"finished").
+	Progress *float64 `json:"_percent"`
+}
+
 type DownloadProgress struct {
 	Status          string   `json:"status"`
 	DownloadedBytes int64    `json:"downloaded_bytes"`
