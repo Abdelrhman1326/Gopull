@@ -35,8 +35,10 @@ type Model struct {
 	qualityList  list.Model
 
 	// Download progress.
-	status   string
-	progress float64
+	status        string
+	progress      float64
+	stage         string
+	playlistIndex int // 1-based item number while downloading a playlist
 
 	// Fetched info about the target (video title or playlist title).
 	name      string

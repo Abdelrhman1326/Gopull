@@ -7,6 +7,42 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
+// downloadHeading describes which file yt-dlp is currently fetching. Video
+// downloads run as two separate streams (the video, then its audio track), so
+// the bar restarting at 0% is explained instead of looking like a failure.
+func (m Model) downloadHeading() (heading, caption string) {
+	switch m.stage {
+	case "video":
+		return "Downloading video", "Fetching the video stream."
+	case "audio":
+		if m.engine == audio || m.engine == audioPlaylist {
+			return "Downloading audio", "Fetching the audio stream."
+		}
+		return "Downloading audio", "Fetching the video's associated audio track."
+	case "postprocess":
+		if m.engine == audio || m.engine == audioPlaylist {
+			return "Finishing up", "Converting the audio with ffmpeg."
+		}
+		return "Finishing up", "Merging the streams with ffmpeg."
+	default:
+		return "Downloading", "A download is in progress"
+	}
+}
+
+// playlistCounter labels the current playlist item, e.g. "Video 2/5". It is
+// empty for single videos and for audio downloads outside a playlist.
+func (m Model) playlistCounter() string {
+	if m.engine != playlist && m.engine != audioPlaylist {
+		return ""
+	}
+
+	noun := "Video"
+	if m.engine == audioPlaylist {
+		noun = "Track"
+	}
+	return renderCounter(noun, m.playlistIndex, m.count)
+}
+
 // View renders the current state. All styling lives in styles.go; this file
 // only decides which pieces each screen is made of.
 func (m Model) View() tea.View {
@@ -96,10 +132,17 @@ func (m Model) View() tea.View {
 		)
 
 	case ScreenDownloading:
+		heading, caption := m.downloadHeading()
+
+		body := renderProgress(m.width, m.progress, m.status)
+		if counter := m.playlistCounter(); counter != "" {
+			body = counter + "\n\n" + body
+		}
+
 		content = renderCard(m.width, m.height,
-			"Downloading",
-			"A download is in progress",
-			renderProgress(m.width, m.progress, m.status),
+			heading,
+			caption,
+			body,
 			renderHelp("ctrl+c", "quit"),
 		)
 

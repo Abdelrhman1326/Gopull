@@ -35,6 +35,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case downloadProgressMsg:
 		m.status = msg.status
 		m.progress = msg.progress
+		m.stage = msg.stage
+		if msg.playlistIndex > 0 {
+			m.playlistIndex = msg.playlistIndex
+		}
 
 	case downloadFinishedMsg:
 		if msg.err != nil {
@@ -167,6 +171,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			case "y":
 				m.status = "starting"
 				m.progress = -1
+				m.stage = ""
+				m.playlistIndex = 0
 				m.screen = ScreenDownloading
 				return m, m.startDownload()
 

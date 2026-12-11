@@ -16,9 +16,11 @@ type infoFinishedMsg struct {
 type URL string
 
 type downloadProgressMsg struct {
-	status   string
-	progress float64
-	err      error
+	status        string
+	progress      float64
+	stage         string // "video", "audio" or "postprocess"
+	playlistIndex int    // 1-based item number, 0 when not a playlist item
+	err           error
 }
 
 type downloadFinishedMsg struct {
