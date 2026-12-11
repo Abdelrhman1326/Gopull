@@ -88,7 +88,7 @@ func FFmpegPath() string {
 
 // EnsureFFmpeg returns the path to ffmpeg, or an error if none can be found.
 // It prefers the bundled binary in bin/, then falls back to any system ffmpeg
-// (Homebrew, MacPorts, distro package, ...) so we never download needlessly.
+// (MacPorts, distro package, ...) so we never download needlessly.
 func EnsureFFmpeg() (string, error) {
 	path := FFmpegPath()
 	if _, err := os.Stat(path); err == nil {
