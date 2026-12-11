@@ -116,8 +116,7 @@ The only software requirement to build and run Gopull from source is **Go 1.27.4
 
 ### Install Go
 
-- **Mac (Intel):** Install [Homebrew](https://brew.sh/) if needed, then run `brew install go`.
-- **Mac (Apple Silicon):** Install [Homebrew](https://brew.sh/) if needed, then run `brew install go`.
+- **Mac (Intel or Apple Silicon):** Install [MacPorts](https://www.macports.org/install.php), then run `sudo port install go`. If this installs a Go version older than 1.27.4, install a current version using the [official Go instructions](https://go.dev/doc/install).
 - **Linux (Ubuntu/Debian):** Run `sudo apt update && sudo apt install golang-go`. If this installs a Go version older than 1.27.4, install a current version using the [official Go instructions](https://go.dev/doc/install).
 - **Windows:** Run `winget install GoLang.Go` in PowerShell.
 
