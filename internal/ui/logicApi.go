@@ -2,6 +2,10 @@ package ui
 
 import (
 	"fmt"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/Abdelrhman1326/Gopull/internal/downloader"
@@ -82,6 +86,7 @@ func (m Model) getLine(line string) {
 		m.Msgs <- downloadProgressMsg{
 			status:   p.Postprocessor + " " + p.Status,
 			progress: progress,
+			stage:    "postprocess",
 		}
 
 	case parser.DownloadProgress:
@@ -96,8 +101,56 @@ func (m Model) getLine(line string) {
 			progress = float64(p.DownloadedBytes) / float64(total)
 		}
 		m.Msgs <- downloadProgressMsg{
-			status:   p.Status,
-			progress: progress,
+			status:        p.Status,
+			progress:      progress,
+			stage:         m.downloadStage(p),
+			playlistIndex: playlistItemIndex(p),
 		}
+	}
+}
+
+// playlistIndexPrefix matches the `001 - ` prefix produced by the playlist
+// output templates (see %(playlist_index)03d in the downloader).
+var playlistIndexPrefix = regexp.MustCompile(`^(\d+) - `)
+
+// playlistItemIndex extracts the 1-based item number from a playlist filename,
+// returning 0 for single videos (whose output template has no index prefix).
+func playlistItemIndex(p parser.DownloadProgress) int {
+	name := p.Filename
+	if name == "" {
+		name = p.TempFilename
+	}
+
+	match := playlistIndexPrefix.FindStringSubmatch(filepath.Base(name))
+	if match == nil {
+		return 0
+	}
+
+	index, err := strconv.Atoi(match[1])
+	if err != nil {
+		return 0
+	}
+	return index
+}
+
+// downloadStage tells whether the current file is the video stream or the
+// separate audio track. yt-dlp downloads them one after the other when a merge
+// is needed, so the progress restarts at 0 for the second file.
+func (m Model) downloadStage(p parser.DownloadProgress) string {
+	if m.engine == audio || m.engine == audioPlaylist {
+		return "audio"
+	}
+
+	name := p.TempFilename
+	if name == "" {
+		name = p.Filename
+	}
+	name = strings.TrimSuffix(name, ".part")
+
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".m4a", ".mp3", ".opus", ".ogg", ".flac", ".wav", ".aac", ".weba":
+		return "audio"
+	default:
+		return "video"
 	}
 }

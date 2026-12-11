@@ -41,12 +41,14 @@ const (
 // themeStyles is the single place where lipgloss is configured. Views never
 // construct styles themselves; they call the helpers below.
 type themeStyles struct {
+	brand    lipgloss.Style
 	title    lipgloss.Style
 	subtitle lipgloss.Style
 	label    lipgloss.Style
 	value    lipgloss.Style
 	help     lipgloss.Style
 	key      lipgloss.Style
+	rule     lipgloss.Style
 	note     lipgloss.Style
 	success  lipgloss.Style
 	danger   lipgloss.Style
@@ -61,12 +63,14 @@ var theme = newThemeStyles()
 
 func newThemeStyles() themeStyles {
 	t := themeStyles{
+		brand:    lipgloss.NewStyle().Foreground(colAccent2).Bold(true),
 		title:    lipgloss.NewStyle().Foreground(colAccent2).Bold(true),
 		subtitle: lipgloss.NewStyle().Foreground(colMuted),
 		label:    lipgloss.NewStyle().Foreground(colMuted),
 		value:    lipgloss.NewStyle().Foreground(colText),
 		help:     lipgloss.NewStyle().Foreground(colMuted),
 		key:      lipgloss.NewStyle().Foreground(colAccent2).Bold(true),
+		rule:     lipgloss.NewStyle().Foreground(colAccent),
 		note:     lipgloss.NewStyle().Foreground(colMuted).Italic(true),
 		success:  lipgloss.NewStyle().Foreground(colSuccess).Bold(true),
 		danger:   lipgloss.NewStyle().Foreground(colDanger).Bold(true),
@@ -102,7 +106,7 @@ func (c rgb) color() color.Color {
 	return lipgloss.Color(fmt.Sprintf("#%02x%02x%02x", c.r, c.g, c.b))
 }
 
-// gradientColor samples the blue -> lavender -> pink gradient at t in [0,1].
+// gradientColor samples the blue -> light blue gradient at t in [0,1].
 func gradientColor(t float64) color.Color {
 	if t < 0 {
 		t = 0
@@ -119,41 +123,6 @@ func gradientColor(t float64) color.Color {
 	}
 
 	return mixRGB(gradientStops[i], gradientStops[i+1], pos-float64(i)).color()
-}
-
-// gradientText colours each character along the gradient.
-func gradientText(text string) string {
-	runes := []rune(text)
-	if len(runes) == 0 {
-		return ""
-	}
-
-	var b strings.Builder
-	for i, r := range runes {
-		t := 0.0
-		if len(runes) > 1 {
-			t = float64(i) / float64(len(runes)-1)
-		}
-		b.WriteString(lipgloss.NewStyle().Foreground(gradientColor(t)).Bold(true).Render(string(r)))
-	}
-	return b.String()
-}
-
-// gradientRule draws a horizontal rule with the gradient across its width.
-func gradientRule(width int) string {
-	if width <= 0 {
-		return ""
-	}
-
-	var b strings.Builder
-	for i := 0; i < width; i++ {
-		t := 0.0
-		if width > 1 {
-			t = float64(i) / float64(width-1)
-		}
-		b.WriteString(lipgloss.NewStyle().Foreground(gradientColor(t)).Render("─"))
-	}
-	return b.String()
 }
 
 // gradientBar draws `fraction` of the bar filled along the gradient.
@@ -314,7 +283,7 @@ func renderCard(termWidth, termHeight int, title, subtitle, body, help string) s
 	inner := innerWidth(termWidth)
 
 	header := lipgloss.JoinHorizontal(lipgloss.Left,
-		gradientText("Gopull"),
+		theme.brand.Render("Gopull"),
 		theme.help.Render("  ·  "),
 		theme.title.Render(title),
 	)
@@ -325,7 +294,7 @@ func renderCard(termWidth, termHeight int, title, subtitle, body, help string) s
 		"",
 		body,
 		"",
-		gradientRule(inner),
+		theme.rule.Render(strings.Repeat("─", inner)),
 		help,
 	)
 
@@ -382,6 +351,20 @@ func renderProgress(termWidth int, progress float64, status string) string {
 
 func renderSuccess(text string) string { return theme.success.Render(text) }
 func renderNote(text string) string    { return theme.note.Render(text) }
+
+// renderCounter shows a playlist position, e.g. "Video 2/5".
+func renderCounter(noun string, current, total int) string {
+	if current <= 0 {
+		return ""
+	}
+
+	position := fmt.Sprintf("%d", current)
+	if total > 0 {
+		position = fmt.Sprintf("%d/%d", current, total)
+	}
+
+	return theme.label.Render(noun+" ") + theme.title.Render(position)
+}
 
 func renderDanger(text string, width int) string {
 	return theme.danger.Width(width).Render(text)
