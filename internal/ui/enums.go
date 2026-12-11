@@ -35,3 +35,18 @@ const (
 	ScreenCompleted
 	ScreenError
 )
+
+// any thing placed in a list must implement the list interface, so it's for downloadEngine and downloadQuality
+func (e downloadEngine) FilterValue() string {
+	return string(e)
+}
+
+func (q downloadQuality) FilterValue() string {
+	return string(q)
+}
+
+/*
+type Item interface {
+	FilterValue() string
+}
+*/
