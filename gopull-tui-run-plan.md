@@ -4,7 +4,7 @@ Goal: a plain, functional TUI before lipgloss.
 
 Checklist:
 
-- [ ] `go build ./...` passes
+- [x] `go build ./...` passes
 - [ ] `go run .` opens the app
 - [ ] ↑/↓ (or `j`/`k`) move the list cursor
 - [ ] `enter` advances, `esc` goes back

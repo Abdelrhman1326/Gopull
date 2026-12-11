@@ -44,7 +44,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case ScreenDownloadMode:
 			if msg.String() == "enter" {
-				m.engine = m.downloadMode.Value()
+				// select the download engine
+				// SelectedItem() returns an any value, so we use a type assertion
+				// to check whether its underlying value is a downloadEngine.
+				if e, ok := m.downloadMode.SelectedItem().(downloadEngine); ok {
+					m.engine = (e)
+				}
 				m.screen = ScreenURLInput
 			}
 
@@ -67,7 +72,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case ScreenQualitySelection:
 			switch msg.String() {
 			case "enter":
-				selected, ok := m.qualityList.SelectedItem().(enums.downloadQuality)
+				selected, ok := m.qualityList.SelectedItem().(downloadQuality)
 				if !ok {
 					return m, nil
 				}
