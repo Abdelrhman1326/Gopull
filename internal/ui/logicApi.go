@@ -42,17 +42,22 @@ func (m Model) fetchDownloadInfo() tea.Cmd {
 
 func (m Model) startDownload() tea.Cmd {
 	return func() tea.Msg {
-		var err error
+		// Use the resolved ffmpeg (bundled or on PATH). FFmpegPath() is only
+		// the download target and may not exist.
+		ffmpegPath, err := tools.EnsureFFmpeg()
+		if err != nil {
+			return downloadFinishedMsg{err: fmt.Errorf("ffmpeg not found: %w", err)}
+		}
 
 		switch m.engine {
 		case audio:
-			err = downloader.DownloadAudio(m.ctx, tools.YtdlpPath(), tools.FFmpegPath(), m.url, m.dir, "mp3", m.getLine)
+			err = downloader.DownloadAudio(m.ctx, tools.YtdlpPath(), ffmpegPath, m.url, m.dir, "mp3", m.getLine)
 		case audioPlaylist:
-			err = downloader.DownloadAudioPlaylist(m.ctx, tools.YtdlpPath(), tools.FFmpegPath(), m.url, m.dir, "mp3", m.getLine)
+			err = downloader.DownloadAudioPlaylist(m.ctx, tools.YtdlpPath(), ffmpegPath, m.url, m.dir, "mp3", m.getLine)
 		case video:
-			err = downloader.DownloadVideo(m.ctx, tools.YtdlpPath(), tools.FFmpegPath(), m.url, m.dir, string(m.quality), m.getLine)
+			err = downloader.DownloadVideo(m.ctx, tools.YtdlpPath(), ffmpegPath, m.url, m.dir, string(m.quality), m.getLine)
 		case playlist:
-			err = downloader.DownloadPlayList(m.ctx, tools.YtdlpPath(), tools.FFmpegPath(), m.url, m.dir, string(m.quality), m.getLine)
+			err = downloader.DownloadPlayList(m.ctx, tools.YtdlpPath(), ffmpegPath, m.url, m.dir, string(m.quality), m.getLine)
 		default:
 			err = fmt.Errorf("unknown engine: %v", m.engine)
 		}
