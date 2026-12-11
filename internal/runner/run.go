@@ -3,7 +3,9 @@ package runner
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"os/exec"
+	"strings"
 )
 
 func Run(ctx context.Context, bin string, args []string, onLine func(string)) error {
@@ -18,9 +20,22 @@ func Run(ctx context.Context, bin string, args []string, onLine func(string)) er
 	if err := cmd.Start(); err != nil {
 		return err
 	}
+
+	var lastError string
 	for line.Scan() { // scan a full line
-		onLine(line.Text()) // callback function to handle ui updates
+		text := line.Text()
+		if strings.Contains(text, "ERROR:") {
+			lastError = strings.TrimSpace(text)
+		}
+		onLine(text) // callback function to handle ui updates
 	} // the loop ends when there is no more outputs
 
-	return cmd.Wait() // return from the function when cmd is done
+	if err := cmd.Wait(); err != nil { // return from the function when cmd is done
+		// "exit status 1" tells the user nothing; prefer yt-dlp's own message.
+		if lastError != "" {
+			return fmt.Errorf("%s", lastError)
+		}
+		return err
+	}
+	return nil
 }

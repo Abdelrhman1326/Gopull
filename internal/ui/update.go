@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -25,9 +27,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 
+		m.name = msg.name
+		m.totalSize = msg.totalSize
+		m.count = msg.count
 		m.screen = ScreenConfirmation
 
 	case downloadProgressMsg:
+		m.status = msg.status
 		m.progress = msg.progress
 
 	case downloadFinishedMsg:
@@ -39,35 +45,71 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		m.screen = ScreenCompleted
 
+	case tea.WindowSizeMsg:
+		m.width, m.height = msg.Width, msg.Height
+
+		listW, listH := listSize(msg.Width, msg.Height)
+		m.downloadMode.SetSize(listW, listH)
+		m.qualityList.SetSize(listW, listH)
+
+		inputW := inputWidth(msg.Width)
+		m.urlInput.SetWidth(inputW)
+		m.dirInput.SetWidth(inputW)
+
 	case tea.KeyPressMsg:
+		if msg.String() == "ctrl+c" {
+			return m, tea.Quit
+		}
+
 		switch m.screen {
 
 		case ScreenDownloadMode:
-			if msg.String() == "enter" {
-				// select the download engine
-				// SelectedItem() returns an any value, so we use a type assertion
-				// to check whether its underlying value is a downloadEngine.
-				if e, ok := m.downloadMode.SelectedItem().(downloadEngine); ok {
-					m.engine = (e)
-				}
-				m.screen = ScreenURLInput
-			}
-
-		case ScreenURLInput:
 			switch msg.String() {
 			case "enter":
-				m.url = m.urlInput.Value()
+				e, ok := m.downloadMode.SelectedItem().(downloadEngine)
+				if !ok {
+					return m, nil
+				}
+
+				m.engine = e
+				m.screen = ScreenURLInput
+				cmd := m.urlInput.Focus()
+				return m, cmd
+
+			case "esc":
+				return m, tea.Quit
+			}
+
+			var cmd tea.Cmd
+			m.downloadMode, cmd = m.downloadMode.Update(msg)
+			return m, cmd
+
+		case ScreenURLInput:
+			if msg.String() == "esc" {
+				m.urlInput.Blur()
+				m.screen = ScreenDownloadMode
+				return m, nil
+			}
+
+			var cmd tea.Cmd
+			m.urlInput, cmd = m.urlInput.Update(msg)
+
+			if msg.String() == "enter" {
+				m.url = strings.TrimSpace(m.urlInput.Value())
+				if m.url == "" {
+					return m, cmd
+				}
+				m.urlInput.Blur()
 
 				if m.engine == audio || m.engine == audioPlaylist {
-					m.screen = ScreenLoading
-					return m, m.fetchDownloadInfo()
+					m.screen = ScreenDirInput
+					return m, m.dirInput.Focus()
 				}
 
 				m.screen = ScreenQualitySelection
-
-			case "esc":
-				m.screen = ScreenDownloadMode
 			}
+
+			return m, cmd
 
 		case ScreenQualitySelection:
 			switch msg.String() {
@@ -78,38 +120,91 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 
 				m.quality = selected
-				m.screen = ScreenLoading
-				return m, m.fetchDownloadInfo()
+				m.screen = ScreenDirInput
+				return m, m.dirInput.Focus()
 
 			case "esc":
 				m.screen = ScreenURLInput
+				cmd := m.urlInput.Focus()
+				return m, cmd
 			}
+
+			var cmd tea.Cmd
+			m.qualityList, cmd = m.qualityList.Update(msg)
+			return m, cmd
+
+		case ScreenDirInput:
+			if msg.String() == "esc" {
+				m.dirInput.Blur()
+
+				if m.engine == audio || m.engine == audioPlaylist {
+					m.screen = ScreenURLInput
+					return m, m.urlInput.Focus()
+				}
+
+				m.screen = ScreenQualitySelection
+				return m, nil
+			}
+
+			var cmd tea.Cmd
+			m.dirInput, cmd = m.dirInput.Update(msg)
+
+			if msg.String() == "enter" {
+				m.dir = strings.TrimSpace(m.dirInput.Value())
+				if m.dir == "" {
+					m.dir = "downloads"
+				}
+				m.dirInput.Blur()
+
+				m.screen = ScreenLoading
+				return m, tea.Batch(cmd, m.fetchDownloadInfo())
+			}
+
+			return m, cmd
 
 		case ScreenConfirmation:
 			switch msg.String() {
 			case "y":
+				m.status = "starting"
+				m.progress = -1
 				m.screen = ScreenDownloading
 				return m, m.startDownload()
 
 			case "n", "esc":
-				if m.engine == audio || m.engine == audioPlaylist {
-					m.screen = ScreenURLInput
-				} else {
-					m.screen = ScreenQualitySelection
-				}
+				m.screen = ScreenDirInput
+				cmd := m.dirInput.Focus()
+				return m, cmd
 			}
 
 		case ScreenCompleted:
 			if msg.String() == "enter" {
 				m.screen = ScreenURLInput
+				cmd := m.urlInput.Focus()
+				return m, cmd
 			}
 
 		case ScreenError:
 			if msg.String() == "enter" || msg.String() == "esc" {
 				m.err = nil
 				m.screen = ScreenURLInput
+				cmd := m.urlInput.Focus()
+				return m, cmd
 			}
 		}
+	}
+
+	// Non-key messages (pasted text, cursor blink, ...) must reach the active
+	// text input. Key presses on these screens return above, so nothing is
+	// handled twice.
+	switch m.screen {
+	case ScreenURLInput:
+		var cmd tea.Cmd
+		m.urlInput, cmd = m.urlInput.Update(msg)
+		return m, cmd
+	case ScreenDirInput:
+		var cmd tea.Cmd
+		m.dirInput, cmd = m.dirInput.Update(msg)
+		return m, cmd
 	}
 
 	return m, nil

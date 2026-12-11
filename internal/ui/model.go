@@ -30,11 +30,18 @@ type Model struct {
 
 	// UI components.
 	urlInput     textinput.Model
+	dirInput     textinput.Model
 	downloadMode list.Model
 	qualityList  list.Model
 
 	// Download progress.
+	status   string
 	progress float64
+
+	// Fetched info about the target (video title or playlist title).
+	name      string
+	totalSize float64
+	count     int
 
 	// Error state.
 	err error
@@ -51,7 +58,17 @@ type Model struct {
 
 // New returns the starting model.
 func New() Model {
-	return Model{
+	urlInput := textinput.New()
+	urlInput.Placeholder = "https://youtube.com/watch?v=..."
+
+	dirInput := textinput.New()
+	dirInput.Placeholder = "downloads"
+	dirInput.SetValue("downloads")
+
+	styleInput(&urlInput)
+	styleInput(&dirInput)
+
+	m := Model{
 		screen:  ScreenMenu,
 		engine:  video,
 		quality: Quality1080p,
@@ -59,11 +76,45 @@ func New() Model {
 		ctx:     context.Background(),
 
 		// Bubbles components must be constructed, not left as zero values.
-		urlInput:     textinput.New(),
-		downloadMode: list.New(nil, list.NewDefaultDelegate(), 0, 0),
-		qualityList:  list.New(nil, list.NewDefaultDelegate(), 0, 0),
+		urlInput:     urlInput,
+		dirInput:     dirInput,
+		downloadMode: list.New(getEngineModesAsItemsList(), newListDelegate(), 0, 0),
+		qualityList:  list.New(getQualityOptionsAsItemsList(), newListDelegate(), 0, 0),
 
 		// Buffered so background producers don't block when the UI is busy.
 		Msgs: make(chan tea.Msg, 64),
+	}
+
+	// The list's default esc/q bindings quit the whole program and its
+	// filtering mode captures enter/esc, which conflicts with screen navigation.
+	m.downloadMode.SetFilteringEnabled(false)
+	m.downloadMode.DisableQuitKeybindings()
+	styleList(&m.downloadMode)
+
+	m.qualityList.SetFilteringEnabled(false)
+	m.qualityList.DisableQuitKeybindings()
+	styleList(&m.qualityList)
+
+	return m
+}
+
+func getEngineModesAsItemsList() []list.Item {
+	return []list.Item{
+		video,
+		playlist,
+		audioPlaylist,
+		audio,
+	}
+}
+
+func getQualityOptionsAsItemsList() []list.Item {
+	return []list.Item{
+		Quality144p,
+		Quality240p,
+		Quality360p,
+		Quality480p,
+		Quality720p,
+		Quality1080p,
+		Quality1440p,
 	}
 }

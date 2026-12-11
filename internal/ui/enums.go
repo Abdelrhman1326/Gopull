@@ -19,7 +19,7 @@ const (
 	Quality480p  downloadQuality = "480"
 	Quality720p  downloadQuality = "720"
 	Quality1080p downloadQuality = "1080"
-	Quality1440p downloadQuality = "1440p"
+	Quality1440p downloadQuality = "1440"
 )
 
 type Screen int
@@ -30,6 +30,7 @@ const (
 	ScreenURLInput
 	ScreenLoading
 	ScreenQualitySelection
+	ScreenDirInput
 	ScreenConfirmation
 	ScreenDownloading
 	ScreenCompleted
@@ -44,6 +45,27 @@ func (e downloadEngine) FilterValue() string {
 func (q downloadQuality) FilterValue() string {
 	return string(q)
 }
+
+// Title and Description make the enums renderable by list.NewDefaultDelegate.
+func (e downloadEngine) Title() string {
+	switch e {
+	case video:
+		return "Video"
+	case playlist:
+		return "Playlist"
+	case audioPlaylist:
+		return "Audio playlist"
+	case audio:
+		return "Audio"
+	}
+	return string(e)
+}
+
+func (e downloadEngine) Description() string { return "" }
+
+func (q downloadQuality) Title() string { return string(q) + "p" }
+
+func (q downloadQuality) Description() string { return "" }
 
 /*
 type Item interface {
