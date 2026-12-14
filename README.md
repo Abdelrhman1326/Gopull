@@ -16,6 +16,7 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-00D8A0">
 </p>
 
+
 Gopull wraps [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [ffmpeg](https://ffmpeg.org/) in a small, Go-themed TUI. Pick a mode, paste a URL, choose a quality, and watch the download without touching a shell command or memorizing flags.
 
 It can download a single video, a whole playlist, an audio playlist, or just the audio track — and it installs the tools it needs on first launch.
