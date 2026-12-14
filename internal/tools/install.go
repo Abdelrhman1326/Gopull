@@ -17,6 +17,10 @@ func installYtDlp() error {
 	if err := download(ytdlpURL(), YtdlpPath()); err != nil {
 		return fmt.Errorf("error while installing ytdlp: %s", err)
 	}
+
+	if err := os.Chmod(YtdlpPath(), 0o755); err != nil {
+		return fmt.Errorf("error while making ytdlp executable: %w", err)
+	}
 	return nil
 }
 
@@ -70,6 +74,11 @@ func installFFmpegFrom(src ffmpegSource) error {
 
 	if err := moveBinary(tmp, ffmpegNameInArchive(), FFmpegPath()); err != nil {
 		return fmt.Errorf("placing: %w", err)
+	}
+
+	// Must happen before verify, which runs the binary.
+	if err := os.Chmod(FFmpegPath(), 0o755); err != nil {
+		return fmt.Errorf("chmod: %w", err)
 	}
 
 	// Trust nothing: make sure what we placed is a real, runnable ffmpeg.
