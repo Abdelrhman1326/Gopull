@@ -11,6 +11,10 @@ import (
 )
 
 func TestDownloadVideo(t *testing.T) {
+	if os.Getenv("GITHUB_ACTIONS") == "true" {
+		t.Skip("YouTube blocks GitHub-hosted runners")
+	}
+
 	t.Chdir("../..") // run from the project root, where bin/ is
 	ytdlpPath, err := tools.EnsureYtDlp()
 	if err != nil {
