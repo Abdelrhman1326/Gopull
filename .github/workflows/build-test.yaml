@@ -17,8 +17,6 @@ jobs:
       - name: Setup yt-dlp and ffmpeg
         run: |
           cat << 'EOF' > _ci_setup.go
-          //go:build ignore
-
           package main
 
           import "github.com/Abdelrhman1326/Gopull/internal/tools"
