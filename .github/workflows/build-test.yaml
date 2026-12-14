@@ -16,7 +16,7 @@ jobs:
         run: go build -o gopull
       - name: Setup yt-dlp and ffmpeg
         run: |
-          cat << 'EOF' > _ci_setup.go
+          cat << 'EOF' > ci_setup.go
           package main
 
           import "github.com/Abdelrhman1326/Gopull/internal/tools"
@@ -27,8 +27,8 @@ jobs:
           	}
           }
           EOF
-          go run _ci_setup.go
-          rm _ci_setup.go
+          go run ci_setup.go
+          rm ci_setup.go
       - name: Run tests
         run: go test -v -timeout 10m ./...
 
