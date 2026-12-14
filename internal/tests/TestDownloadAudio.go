@@ -2,32 +2,35 @@ package tests
 
 import (
 	"context"
-	"fmt"
+	"os"
+	"testing"
 
 	"github.com/Abdelrhman1326/Gopull/internal/downloader"
 	"github.com/Abdelrhman1326/Gopull/internal/tools"
 )
 
-func TestDownloadAudio() {
-	fmt.Println("testing audio download engine...")
-
+func TestDownloadAudio(t *testing.T) {
 	ytdlpPath, err := tools.EnsureYtDlp()
 	if err != nil {
-		fmt.Println(err)
-		return
+		t.Fatal(err)
 	}
 	ffmpegPath, err := tools.EnsureFFmpeg()
 	if err != nil {
-		fmt.Println(err)
-		return
+		t.Fatal(err)
 	}
+
 	url := "https://www.youtube.com/watch?v=gBdWulutsu8"
-	dir := "downloads"
-	audioFormat := "mp3"
+	dir := t.TempDir()
 
 	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel() // defer means don't run this now, run before the function exit, we can also call it to stop the process
-	if err := downloader.DownloadAudio(ctx, ytdlpPath, ffmpegPath, url, dir, audioFormat, printLines); err != nil {
-		fmt.Println(err)
+	defer cancel()
+
+	if err := downloader.DownloadAudio(ctx, ytdlpPath, ffmpegPath, url, dir, "mp3", printLines); err != nil {
+		t.Fatal(err)
+	}
+
+	files, err := os.ReadDir(dir)
+	if err != nil || len(files) == 0 {
+		t.Fatal("no file was downloaded")
 	}
 }

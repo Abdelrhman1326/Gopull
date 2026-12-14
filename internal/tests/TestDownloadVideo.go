@@ -3,28 +3,36 @@ package tests
 import (
 	"context"
 	"fmt"
+	"os"
+	"testing"
 
 	"github.com/Abdelrhman1326/Gopull/internal/downloader"
 	"github.com/Abdelrhman1326/Gopull/internal/tools"
 )
 
-func TestDownloadVideo() {
-	fmt.Println("testing video download engine...")
-
+func TestDownloadVideo(t *testing.T) {
 	ytdlpPath, err := tools.EnsureYtDlp()
+	if err != nil {
+		t.Fatal(err)
+	}
 	ffmpegPath, err := tools.EnsureFFmpeg()
 	if err != nil {
-		fmt.Println(err)
-		return
+		t.Fatal(err)
 	}
+
 	url := "https://www.youtube.com/watch?v=lf6bJjdduok"
-	dir := "downloads"
-	quality := "1080"
+	dir := t.TempDir()
 
 	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel() // defer means don't run this now, run before the function exit, we can also call it to stop the process
-	if err := downloader.DownloadVideo(ctx, ytdlpPath, ffmpegPath, url, dir, quality, printLines); err != nil {
-		fmt.Println(err)
+	defer cancel()
+
+	if err := downloader.DownloadVideo(ctx, ytdlpPath, ffmpegPath, url, dir, "1080", printLines); err != nil {
+		t.Fatal(err)
+	}
+
+	files, err := os.ReadDir(dir)
+	if err != nil || len(files) == 0 {
+		t.Fatal("no file was downloaded")
 	}
 }
 
