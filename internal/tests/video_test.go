@@ -11,6 +11,7 @@ import (
 )
 
 func TestDownloadVideo(t *testing.T) {
+	t.Chdir("../..") // run from the project root, where bin/ is
 	ytdlpPath, err := tools.EnsureYtDlp()
 	if err != nil {
 		t.Fatal(err)
